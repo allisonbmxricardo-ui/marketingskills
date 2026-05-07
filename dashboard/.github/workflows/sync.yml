@@ -1,0 +1,48 @@
+name: Meta Ads Sync
+
+on:
+  schedule:
+    # Runs at 00:00, 06:00, 12:00, 18:00 UTC every day
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+    # Allow manual trigger from GitHub Actions UI
+    inputs:
+      client_id:
+        description: 'Sync a specific client UUID (leave blank for all clients)'
+        required: false
+        default: ''
+
+jobs:
+  sync:
+    name: Sync Meta Ads Data
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Trigger sync endpoint
+        env:
+          SYNC_SECRET: ${{ secrets.SYNC_SECRET }}
+          APP_URL:     ${{ secrets.APP_URL }}
+          CLIENT_ID:   ${{ github.event.inputs.client_id }}
+        run: |
+          BODY='{}'
+          if [ -n "$CLIENT_ID" ]; then
+            BODY="{\"clientId\":\"$CLIENT_ID\"}"
+          fi
+
+          HTTP_STATUS=$(curl -s -o /tmp/sync_response.json -w "%{http_code}" \
+            -X POST \
+            -H "Authorization: Bearer $SYNC_SECRET" \
+            -H "Content-Type: application/json" \
+            -d "$BODY" \
+            "$APP_URL/api/sync")
+
+          echo "HTTP status: $HTTP_STATUS"
+          cat /tmp/sync_response.json
+
+          if [ "$HTTP_STATUS" -ne 200 ]; then
+            echo "Sync endpoint returned HTTP $HTTP_STATUS — failing job."
+            exit 1
+          fi
+
+          echo "Sync queued successfully."
