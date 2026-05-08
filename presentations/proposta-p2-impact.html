@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Proposta Estratégica — P2 Consultoria + Impact Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@300;400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FAFAF7;
+    --ink:#1A1A1F;
+    --ink-soft:#3F3F50;
+    --muted:#7A7A82;
+    --line:#E5E5DF;
+    --p2:#558320;
+    --p2-soft:#6D8258;
+    --p2-tint:#F1F5EB;
+    --impact:#F4B800;
+    --impact-soft:#FFC405;
+    --impact-tint:#FFF7E0;
+    --dark:#0E1410;
+    --display:'Montserrat', sans-serif;
+    --body:'Mulish', sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#0a0a0a;font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased}
+  .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .deck{position:relative;width:1920px;height:1080px;transform-origin:center center}
+  .slide{position:absolute;inset:0;background:var(--bg);display:none;padding:96px;overflow:hidden}
+  .slide.active{display:block}
+
+  /* Logo footer (Rule #21) */
+  .footer{position:absolute;left:96px;right:96px;bottom:48px;display:flex;justify-content:space-between;align-items:center;font-family:var(--body);font-size:14px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase}
+  .footer .num{font-variant-numeric:tabular-nums}
+  .brand-mark{display:inline-flex;align-items:center;gap:10px;font-weight:700;letter-spacing:0.16em;font-size:13px}
+  .brand-mark .dot{width:8px;height:8px;border-radius:50%}
+  .brand-mark.p2 .dot{background:var(--p2)}
+  .brand-mark.impact .dot{background:var(--impact)}
+
+  /* Type system — modular scale 1.333 */
+  h1,h2,h3,.display{font-family:var(--display);letter-spacing:-0.02em;line-height:1.05;color:var(--ink)}
+  h1{font-size:96px;font-weight:800}
+  h2{font-size:72px;font-weight:700}
+  h3{font-size:48px;font-weight:700;line-height:1.1}
+  .eyebrow{font-family:var(--body);font-size:16px;font-weight:700;letter-spacing:0.22em;text-transform:uppercase;color:var(--p2)}
+  .eyebrow.impact{color:var(--impact-soft)}
+  .lead{font-family:var(--body);font-size:28px;line-height:1.5;color:var(--ink-soft);font-weight:400;max-width:60ch}
+  .body{font-family:var(--body);font-size:22px;line-height:1.55;color:var(--ink-soft);max-width:60ch}
+  .body strong{color:var(--ink);font-weight:700}
+  .caption{font-size:16px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+
+  /* Layout */
+  .grid{display:grid;gap:48px;height:calc(100% - 128px)}
+  .col-2{grid-template-columns:1fr 1fr}
+  .col-3{grid-template-columns:repeat(3,1fr)}
+  .col-4{grid-template-columns:repeat(4,1fr)}
+
+  /* Cards */
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:32px;display:flex;flex-direction:column;gap:16px}
+  .card .num{font-family:var(--display);font-size:14px;font-weight:700;letter-spacing:0.18em;color:var(--p2)}
+  .card .num.impact{color:var(--impact-soft)}
+  .card h4{font-family:var(--display);font-size:24px;font-weight:700;color:var(--ink);line-height:1.2}
+  .card p{font-size:18px;line-height:1.5;color:var(--ink-soft)}
+
+  /* Lists */
+  ul.clean{list-style:none;display:flex;flex-direction:column;gap:16px}
+  ul.clean li{font-size:22px;line-height:1.45;color:var(--ink-soft);padding-left:32px;position:relative}
+  ul.clean li::before{content:"";position:absolute;left:0;top:14px;width:16px;height:2px;background:var(--p2)}
+  ul.clean.impact li::before{background:var(--impact-soft)}
+  ul.numbered{list-style:none;display:flex;flex-direction:column;gap:24px;counter-reset:n}
+  ul.numbered li{font-size:22px;line-height:1.4;color:var(--ink-soft);padding-left:64px;position:relative;counter-increment:n;min-height:48px;display:flex;align-items:center}
+  ul.numbered li::before{content:counter(n,decimal-leading-zero);position:absolute;left:0;top:0;font-family:var(--display);font-size:18px;font-weight:700;color:var(--p2);width:48px;height:48px;border:1.5px solid var(--p2);border-radius:50%;display:flex;align-items:center;justify-content:center}
+
+  /* Cover */
+  .cover{background:var(--dark);color:#fff;padding:0;display:flex;flex-direction:column;justify-content:space-between}
+  .cover .top{padding:96px 96px 0;display:flex;justify-content:space-between;align-items:flex-start}
+  .cover .center{padding:0 96px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:32px}
+  .cover h1{color:#fff;font-size:120px;line-height:0.98;max-width:18ch}
+  .cover .eyebrow{color:var(--impact);font-size:18px}
+  .cover .sub{font-size:32px;color:#B5B5B5;font-weight:400;font-family:var(--body);max-width:50ch}
+  .cover .sub b{color:var(--p2-soft);font-weight:700}
+  .cover .sub .gold{color:var(--impact);font-weight:700}
+  .cover .bot{padding:0 96px 96px;display:flex;justify-content:space-between;align-items:flex-end;border-top:1px solid #222;padding-top:32px;margin:0 96px}
+  .cover .meta{font-size:14px;letter-spacing:0.18em;text-transform:uppercase;color:#7A7A82}
+  .accent-bar{position:absolute;left:0;right:0;bottom:0;height:6px;display:flex}
+  .accent-bar span{flex:1}
+  .accent-bar .a{background:var(--p2)}
+  .accent-bar .b{background:var(--impact)}
+
+  /* Two-front split */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:0;height:calc(100% - 128px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .split > div{padding:64px;display:flex;flex-direction:column;gap:24px;justify-content:space-between}
+  .split .p2-side{background:#fff;border-right:1px solid var(--line)}
+  .split .impact-side{background:#fff}
+  .split .label{display:inline-flex;align-items:center;gap:12px;font-size:14px;font-weight:800;letter-spacing:0.2em;text-transform:uppercase}
+  .split .label .sq{width:14px;height:14px;border-radius:3px}
+  .split .p2-side .sq{background:var(--p2)}
+  .split .impact-side .sq{background:var(--impact)}
+  .split .p2-side .label{color:var(--p2)}
+  .split .impact-side .label{color:#B58800}
+  .split h3{font-size:42px}
+  .split p{font-size:20px;color:var(--ink-soft);line-height:1.5}
+
+  /* KPI / Big number */
+  .big-num{font-family:var(--display);font-size:144px;font-weight:800;letter-spacing:-0.04em;line-height:0.9;color:var(--p2)}
+  .big-num.impact{color:var(--impact-soft)}
+  .currency{font-size:64px;font-weight:600;vertical-align:super;margin-right:8px}
+
+  /* Tables */
+  table{width:100%;border-collapse:collapse;font-family:var(--body)}
+  th,td{text-align:left;padding:20px 16px;border-bottom:1px solid var(--line);font-size:20px;color:var(--ink)}
+  th{font-family:var(--display);font-size:14px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);font-weight:700;border-bottom:2px solid var(--ink)}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  tr.total td{border-top:2px solid var(--ink);border-bottom:none;font-weight:800;font-size:22px;padding-top:24px}
+  .badge{display:inline-block;padding:4px 10px;border-radius:4px;font-size:13px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase}
+  .badge.p2{background:var(--p2-tint);color:var(--p2)}
+  .badge.impact{background:var(--impact-tint);color:#8C6900}
+
+  /* Headline section */
+  .header-block{margin-bottom:48px}
+  .header-block .eyebrow{margin-bottom:24px;display:block}
+
+  /* Quote / strapline */
+  .strap{font-family:var(--display);font-size:64px;font-weight:700;line-height:1.1;letter-spacing:-0.02em;max-width:22ch;color:var(--ink)}
+  .strap em{font-style:normal;color:var(--p2);font-weight:800}
+  .strap em.impact{color:var(--impact-soft)}
+
+  /* Price block */
+  .price{background:#fff;border:1px solid var(--line);border-radius:12px;padding:48px;display:flex;flex-direction:column;gap:24px}
+  .price .label{font-size:14px;letter-spacing:0.18em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .price .amount{font-family:var(--display);font-size:96px;font-weight:800;color:var(--ink);letter-spacing:-0.03em;line-height:1}
+  .price .amount.p2{color:var(--p2)}
+  .price .amount.impact{color:#B58800}
+  .price .per{font-size:24px;font-weight:500;color:var(--muted);font-family:var(--body)}
+  .price .note{font-size:16px;color:var(--muted);line-height:1.5;border-top:1px solid var(--line);padding-top:16px;margin-top:8px}
+
+  /* Timeline */
+  .timeline{display:grid;grid-template-columns:repeat(6,1fr);gap:24px;position:relative}
+  .timeline::before{content:"";position:absolute;left:24px;right:24px;top:36px;height:1px;background:var(--line);z-index:0}
+  .step{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+  .step .dot{width:48px;height:48px;border-radius:50%;background:#fff;border:1.5px solid var(--p2);color:var(--p2);font-family:var(--display);font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+  .step.active .dot{background:var(--p2);color:#fff}
+  .step h5{font-family:var(--body);font-size:16px;font-weight:700;color:var(--ink);line-height:1.3}
+  .step p{font-size:14px;color:var(--muted);line-height:1.4}
+
+  /* Slide nav */
+  .nav{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:100;background:rgba(20,20,20,0.85);padding:10px 14px;border-radius:999px;backdrop-filter:blur(8px)}
+  .nav button{background:transparent;border:0;color:#fff;font-family:var(--body);font-size:13px;font-weight:600;cursor:pointer;padding:6px 10px;border-radius:6px;letter-spacing:0.05em}
+  .nav button:hover{background:rgba(255,255,255,0.1)}
+  .nav .indicator{color:#FAFAF7;font-variant-numeric:tabular-nums;padding:6px 10px;font-weight:700}
+
+  /* Specific slide helpers */
+  .pain-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 48px}
+  .pain-grid .item{display:flex;align-items:flex-start;gap:16px;padding:16px 0;border-bottom:1px solid var(--line);font-size:22px;color:var(--ink-soft)}
+  .pain-grid .item .x{color:var(--p2);font-family:var(--display);font-weight:700;flex-shrink:0;width:24px;font-size:18px}
+  .pain-grid.impact .item .x{color:var(--impact-soft)}
+
+  .stack{display:flex;flex-direction:column;gap:16px}
+  .pill{display:inline-flex;align-items:center;gap:12px;padding:14px 24px;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:18px;font-weight:600;color:var(--ink)}
+  .pill .ic{width:8px;height:8px;border-radius:50%;background:var(--p2)}
+  .pill.impact .ic{background:var(--impact-soft)}
+  .pill-row{display:flex;gap:12px;flex-wrap:wrap}
+
+  .stat{display:flex;flex-direction:column;gap:8px;padding:32px;background:#fff;border:1px solid var(--line);border-radius:8px}
+  .stat .v{font-family:var(--display);font-size:56px;font-weight:800;color:var(--p2);letter-spacing:-0.02em;line-height:1}
+  .stat .v.impact{color:#B58800}
+  .stat .l{font-size:14px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+  .kicker{display:inline-block;padding:6px 14px;border:1.5px solid var(--p2);border-radius:999px;font-size:13px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:var(--p2);margin-bottom:24px}
+  .kicker.impact{border-color:var(--impact-soft);color:#8C6900}
+
+  .investment-row{display:grid;grid-template-columns:280px 1fr 200px;gap:32px;padding:24px 0;border-bottom:1px solid var(--line);align-items:center}
+  .investment-row:last-child{border-bottom:none}
+  .investment-row .lbl{font-family:var(--display);font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-0.01em}
+  .investment-row .desc{font-size:18px;color:var(--ink-soft);line-height:1.4}
+  .investment-row .val{font-family:var(--display);font-size:24px;font-weight:800;text-align:right;color:var(--ink);letter-spacing:-0.02em}
+  .investment-row .val s{color:var(--muted);font-weight:500;font-size:16px;display:block;text-decoration:line-through;letter-spacing:0}
+
+  /* lot table for slide 18 */
+  .lot-table{width:100%;border-collapse:collapse}
+  .lot-table th{font-family:var(--display);font-size:13px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:14px 12px;border-bottom:2px solid var(--ink);text-align:left}
+  .lot-table td{padding:14px 12px;border-bottom:1px solid var(--line);font-size:18px;color:var(--ink)}
+  .lot-table td.r{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  .lot-table tr.lot-head td{background:var(--p2-tint);font-weight:800;font-family:var(--display);font-size:14px;letter-spacing:0.1em;text-transform:uppercase;color:var(--p2);padding:10px 12px}
+  .lot-table tr.lot-head.impact td{background:var(--impact-tint);color:#8C6900}
+  .lot-table tr.grand td{border-top:2px solid var(--ink);background:var(--dark);color:#fff;font-weight:800;font-size:20px;font-family:var(--display)}
+  .lot-table tr.grand td.r{color:var(--impact)}
+</style>
+</head>
+<body>
+
+<div class="stage">
+<div class="deck" id="deck">
+
+<!-- ============== SLIDE 1 — CAPA ============== -->
+<section class="slide cover active">
+  <div class="top">
+    <div class="brand-mark" style="color:#B5B5B5">
+      <span class="dot" style="background:var(--p2)"></span> P2 CONSULTORIA
+      <span style="margin:0 16px;color:#444">+</span>
+      <span class="dot" style="background:var(--impact)"></span> IMPACT PRO
+    </div>
+    <div class="meta">Proposta Confidencial · Maio 2025</div>
+  </div>
+  <div class="center">
+    <div class="eyebrow">Proposta Estratégica</div>
+    <h1>Estrutura Comercial<br>+ Assessoria de Tráfego</h1>
+    <div class="sub">Uma proposta integrada para <b>P2 Consultoria</b> e <span class="gold">Impact Pro</span> — construindo previsibilidade comercial e demanda qualificada.</div>
+  </div>
+  <div style="padding:0 96px 80px">
+    <div style="border-top:1px solid #222;padding-top:32px;display:flex;justify-content:space-between;align-items:flex-end">
+      <div class="meta">Apresentado a / Sócios P2 e Impact Pro</div>
+      <div class="meta">Documento estratégico</div>
+    </div>
+  </div>
+  <div class="accent-bar"><span class="a"></span><span class="b"></span></div>
+</section>
+
+<!-- ============== SLIDE 2 — PONTO DE PARTIDA ============== -->
+<section class="slide">
+  <div class="header-block">
+    <span class="eyebrow">01 / Ponto de partida</span>
+    <h2 style="margin-top:24px;max-width:22ch">Duas frentes distintas. Uma estratégia integrada.</h2>
+    <p class="lead" style="margin-top:24px">Cada negócio tem uma maturidade comercial diferente — e por isso exige objetivos, ferramentas e ritmo próprios. Esta proposta separa o que precisa ser separado.</p>
+  </div>
+  <div class="split">
+    <div class="p2-side">
+      <div>
+        <span class="label"><span class="sq"></span>P2 Consultoria</span>
+        <h3 style="margin-top:24px;color:var(--ink)">Estruturação comercial</h3>
+        <p style="margin-top:16px">Empresa B2B madura, com autoridade técnica e demanda existente. O objetivo é organizar o comercial para crescer com previsibilidade.</p>
+      </div>
+      <div class="pill-row">
+        <span class="pill"><span class="ic"></span>CRM</span>
+        <span class="pill"><span class="ic"></span>Pipeline</span>
+        <span class="pill"><span class="ic"></span>Playbook</span>
+        <span class="pill"><span class="ic"></span>Reativação</span>
+      </div>
+    </div>
+    <div class="impact-side">
+      <div>
+        <span class="label"><span class="sq"></span>Impact Pro</span>
+        <h3 style="margin-top:24px;color:var(--ink)">Captação e tráfego</h3>
+        <p style="margin-top:16px">Evento presencial em construção. O objetivo é gerar demanda qualificada e vender ingressos com mídia paga estratégica.</p>
+      </div>
+      <div class="pill-row">
+        <span class="pill impact"><span class="ic"></span>Tráfego pago</span>
+        <span class="pill impact"><span class="ic"></span>Criativos</span>
+        <span class="pill impact"><span class="ic"></span>Otimização</span>
+        <span class="pill impact"><span class="ic"></span>Vendas</span>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="brand-mark p2"><span class="dot"></span>P2 + IMPACT</span><span class="num">02 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 3 — CENÁRIO ATUAL ============== -->
+<section class="slide">
+  <div class="grid col-2" style="gap:96px">
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:32px">
+      <span class="kicker">Diagnóstico · P2 Consultoria</span>
+      <h2 style="max-width:18ch">A P2 não tem um problema de mercado. Tem um problema de processo.</h2>
+      <p class="body" style="font-size:24px">A empresa já é referência em segurança do trabalho, meio ambiente, treinamentos e laudos. Tem clientes, histórico, autoridade e demanda chegando — boa parte por indicação e network direto dos sócios.</p>
+      <p class="body" style="font-size:24px"><strong>O que ainda não existe é uma máquina comercial.</strong> Hoje a venda depende da memória, da agenda e do tempo dos próprios sócios.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:24px">
+      <div class="stat"><span class="l">Autoridade no mercado</span><span class="v">Consolidada</span></div>
+      <div class="stat"><span class="l">Origem das vendas</span><span class="v">Indicação / network</span></div>
+      <div class="stat"><span class="l">Estrutura comercial</span><span class="v" style="color:var(--ink-soft)">Informal</span></div>
+      <div class="stat"><span class="l">Tempo dos sócios em operação</span><span class="v" style="color:var(--ink-soft)">Alto</span></div>
+    </div>
+  </div>
+  <div class="footer"><span class="brand-mark p2"><span class="dot"></span>P2 CONSULTORIA</span><span class="num">03 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 4 — GARGALO REAL ============== -->
+<section class="slide">
+  <div class="header-block">
+    <span class="eyebrow">02 / O gargalo real</span>
+    <h2 style="margin-top:24px;max-width:24ch">O problema não é falta de mercado. <em style="font-style:normal;color:var(--p2)">É falta de estrutura comercial</em> para transformar demanda em crescimento previsível.</h2>
+  </div>
+  <div class="pain-grid" style="margin-top:24px">
+    <div class="item"><span class="x">01</span><span>Sem CRM claro — oportunidades se perdem entre WhatsApp, e-mail e memória.</span></div>
+    <div class="item"><span class="x">02</span><span>Sem processo padronizado — cada venda é conduzida de um jeito diferente.</span></div>
+    <div class="item"><span class="x">03</span><span>Sem scripts comerciais — a abordagem depende do humor e da agenda.</span></div>
+    <div class="item"><span class="x">04</span><span>Sem cadência de follow-up — leads esfriam sem retorno estruturado.</span></div>
+    <div class="item"><span class="x">05</span><span>Sem base organizada para reativação de clientes antigos.</span></div>
+    <div class="item"><span class="x">06</span><span>Sócios ainda muito envolvidos no operacional, sem tempo para vender.</span></div>
+  </div>
+  <div class="footer"><span class="brand-mark p2"><span class="dot"></span>P2 CONSULTORIA</span><span class="num">04 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 5 — OPORTUNIDADE ============== -->
+<section class="slide">
+  <div class="header-block">
+    <span class="eyebrow">03 / A oportunidade</span>
+    <h2 style="margin-top:24px;max-width:22ch">A P2 já tem os ativos. Falta apenas extrair valor deles de forma sistemática.</h2>
+  </div>
+  <div class="grid col-3" style="height:auto;margin-top:16px">
+    <div class="card"><span class="num">ATIVO 01</span><h4>Carteira ativa de clientes</h4><p>Empresas que já compraram e confiam na entrega técnica da P2.</p></div>
+    <div class="card"><span class="num">ATIVO 02</span><h4>Serviços com recorrência</h4><p>Laudos, treinamentos e assessorias que se repetem ao longo do ano.</p></div>
+    <div class="card"><span class="num">ATIVO 03</span><h4>Base para reativação</h4><p>Clientes antigos que podem voltar com o estímulo certo.</p></div>
+    <div class="card"><span class="num">ATIVO 04</span><h4>Cross-sell entre serviços</h4><p>Quem compra um serviço quase sempre precisa de outros do portfólio.</p></div>
+    <div class="card"><span class="num">ATIVO 05</span><h4>Indicação como processo</h4><p>Transformar o que hoje é informal em uma fonte previsível de leads.</p></div>
+    <div class="card"><span class="num">ATIVO 06</span><h4>Crescimento além do boca a boca</h4><p>Estrutura para captar ativamente, sem depender só de quem indica.</p></div>
+  </div>
+  <div class="footer"><span class="brand-mark p2"><span class="dot"></span>P2 CONSULTORIA</span><span class="num">05 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 6 — OBJETIVO ============== -->
+<section class="slide" style="display:none;background:var(--dark);color:#fff">
+  <div style="height:100%;display:flex;flex-direction:column;justify-content:center;gap:48px;max-width:1400px">
+    <span class="eyebrow" style="color:var(--p2-soft)">04 / Objetivo da estruturação</span>
+    <div class="strap" style="color:#fff;font-size:84px;max-width:24ch">Organizar o comercial para vender com mais <em>previsibilidade</em>, menos improviso e menos dependência dos sócios.</div>
+    <div style="display:flex;gap:64px;margin-top:24px">
+      <div><div style="font-family:var(--display);font-size:48px;font-weight:800;color:var(--p2-soft);line-height:1">+ Previsibilidade</div><div style="color:#999;margin-top:8px;font-size:18px">Saber o que esperar todo mês</div></div>
+      <div><div style="font-family:var(--display);font-size:48px;font-weight:800;color:var(--p2-soft);line-height:1">– Improviso</div><div style="color:#999;margin-top:8px;font-size:18px">Processo, não memória</div></div>
+      <div><div style="font-family:var(--display);font-size:48px;font-weight:800;color:var(--p2-soft);line-height:1">– Dependência</div><div style="color:#999;margin-top:8px;font-size:18px">Sócios fora do operacional comercial</div></div>
+    </div>
+  </div>
+  <div class="footer" style="color:#666"><span class="brand-mark p2" style="color:var(--p2-soft)"><span class="dot"></span>P2 CONSULTORIA</span><span class="num">06 / 22</span></div>
+  <div class="accent-bar"><span class="a"></span><span class="b" style="background:transparent"></span></div>
+</section>
+
+<!-- ============== SLIDE 7 — O QUE SERÁ ESTRUTURADO ============== -->
+<section class="slide">
+  <div class="header-block">
+    <span class="eyebrow">05 / Escopo da estruturação</span>
+    <h2 style="margin-top:24px">O que será estruturado na P2</h2>
+    <p class="lead" style="margin-top:16px">Sete frentes de trabalho conectadas entre si — cada uma resolvendo um gargalo específico do comercial.</p>
+  </div>
+  <div class="grid col-4" style="grid-template-rows:1fr 1fr;height:auto;gap:24px">
+    <div class="card"><span class="num">01</span><h4>CRM</h4><p>Estrutura inicial para organizar oportunidades, clientes e etapas.</p></div>
+    <div class="card"><span class="num">02</span><h4>Pipeline comercial</h4><p>Funil claro do primeiro contato até o fechamento.</p></div>
+    <div class="card"><span class="num">03</span><h4>Scripts</h4><p>Roteiros para abordagem, diagnóstico, oferta e follow-up.</p></div>
+    <div class="card"><span class="num">04</span><h4>Follow-up</h4><p>Cadência definida para que nenhum lead esfrie por esquecimento.</p></div>
+    <div class="card"><span class="num">05</span><h4>Organização da base</h4><p>Tratamento dos contatos existentes em formato comercial utilizável.</p></div>
+    <div class="card"><span class="num">06</span><h4>Reativação</h4><p>Processo para voltar a vender para quem já comprou.</p></div>
+    <div class="card"><span class="num">07</span><h4>Playbook comercial</h4><p>Documento que tira o conhecimento da cabeça e coloca em processo.</p></div>
+    <div class="card" style="background:var(--p2);color:#fff;border-color:var(--p2)"><span class="num" style="color:#C9DDB1">RESULTADO</span><h4 style="color:#fff">Comercial que roda sem depender 100% dos sócios.</h4></div>
+  </div>
+  <div class="footer"><span class="brand-mark p2"><span class="dot"></span>P2 CONSULTORIA</span><span class="num">07 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 8 — CRM ============== -->
+<section class="slide">
+  <div class="grid col-2" style="gap:96px">
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:32px">
+      <span class="kicker">Frente 01 · CRM</span>
+      <h2 style="max-width:14ch">CRM construído do zero, do jeito da P2.</h2>
+      <p class="body" style="font-size:24px">Uma estrutura inicial de CRM organizada por tipo de serviço, com etapas claras do funil e os campos que realmente importam para o comercial da P2 — não um template genérico.</p>
+      <p class="body" style="font-size:20px;color:var(--muted)"><strong style="color:var(--ink)">Ferramenta:</strong> CRM com custo fixo de R$180/mês + R$50 por usuário, à parte do projeto.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:16px">
+      <ul class="clean">
+        <li><strong>Etapas do funil</strong> — do primeiro contato ao fechamento, mapeadas e nomeadas</li>
+        <li><strong>Categorização de leads</strong> — quente, morno, frio, recorrente, indicação</li>
+        <li><strong>Organização por tipo de serviço</strong> — laudos, treinamentos, assessorias, documentos</li>
+        <li><strong>Campos essenciais</strong> — só o que vai ser usado, sem inflar a ferramenta</li>
+        <li><strong>Processo de acompanhamento</strong> — quem faz o quê e quando</li>
+        <li><strong>Rotina comercial</strong> — reuniões, revisões e indicadores básicos</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span class="brand-mark p2"><span class="dot"></span>P2 CONSULTORIA</span><span class="num">08 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 9 — SCRIPTS ============== -->
+<section class="slide">
+  <div class="header-block">
+    <span class="eyebrow">Frente 02 · Scripts comerciais</span>
+    <h2 style="margin-top:24px;max-width:22ch">Roteiros que tiram o "depende do dia" das conversas comerciais.</h2>
+    <p class="lead" style="margin-top:16px">Não são scripts engessados. São guias que padronizam o que deve ser dito em cada momento — e abrem espaço para a P2 vender com consistência, mesmo quando os sócios não estão na conversa.</p>
+  </div>
+  <div class="grid col-3" style="height:auto;margin-top:8px">
+    <div class="card"><span class="num">SCRIPT 01</span><h4>Primeiro contato</h4><p>Abertura, posicionamento e qualificação inicial em poucos minutos.</p></div>
+    <div class="card"><span class="num">SCRIPT 02</span><h4>Diagnóstico</h4><p>Perguntas certas para entender a real necessidade do cliente.</p></div>
+    <div class="card"><span class="num">SCRIPT 03</span><h4>Apresentação de serviços</h4><p>Como traduzir o portfólio técnico em valor para o cliente.</p></div>
+    <div class="card"><span class="num">SCRIPT 04</span><h4>Follow-up</h4><p>Sequência clara para acompanhar sem parecer insistente.</p></div>
+    <div class="card"><span class="num">SCRIPT 05</span><h4>Reativação de clientes</h4><p>Como voltar a falar com quem já comprou e gerar nova venda.</p></div>
+    <div class="card"><span class="num">SCRIPT 06</span><h4>Oferta complementar</h4><p>Cross-sell e up-sell apresentados no momento e tom corretos.</p></div>
+  </div>
+  <div class="footer"><span class="brand-mark p2"><span class="dot"></span>P2 CONSULTORIA</span><span class="num">09 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 10 — PLAYBOOK ============== -->
+<section class="slide">
+  <div class="grid col-2" style="gap:96px">
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:32px">
+      <span class="kicker">Frente 03 · Playbook comercial</span>
+      <h2 style="max-width:16ch">A empresa não pode depender da memória dos sócios.</h2>
+      <p class="body" style="font-size:24px">O playbook é o documento vivo do comercial da P2. Tudo que hoje está na cabeça dos sócios passa a estar registrado, organizado e replicável — para qualquer pessoa do time, presente ou futuro.</p>
+      <p class="body" style="font-size:22px"><strong>Resultado prático:</strong> a P2 deixa de "treinar do zero" cada nova pessoa comercial.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:center">
+      <div class="card" style="padding:48px">
+        <span class="num">CONTEÚDO DO PLAYBOOK</span>
+        <ul class="clean" style="margin-top:8px">
+          <li>Como abordar um lead novo</li>
+          <li>Como qualificar e priorizar</li>
+          <li>Como registrar a conversa no CRM</li>
+          <li>Como conduzir o follow-up</li>
+          <li>Como identificar oportunidades de cross-sell</li>
+          <li>Como conduzir conversas comerciais difíceis</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="brand-mark p2"><span class="dot"></span>P2 CONSULTORIA</span><span class="num">10 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 11 — REATIVAÇÃO / CROSS-SELL ============== -->
+<section class="slide">
+  <div class="header-block">
+    <span class="eyebrow">Frente 04 · Reativação e expansão de carteira</span>
+    <h2 style="margin-top:24px;max-width:22ch">A maior oportunidade da P2 não está fora. Está dentro da própria base.</h2>
+    <p class="lead" style="margin-top:16px">Clientes que já compram um serviço técnico raramente conhecem todo o portfólio. Estruturar cross-sell, up-sell e down-sell transforma cada cliente atual em múltiplas oportunidades de receita.</p>
+  </div>
+  <div class="grid col-3" style="height:auto;margin-top:16px">
+    <div class="card" style="border-top:4px solid var(--p2)">
+      <span class="num">CROSS-SELL</span>
+      <h4>Vender outro serviço para quem já é cliente</h4>
+      <p>Quem contrata laudo técnico provavelmente também precisa de treinamento e assessoria contínua.</p>
+    </div>
+    <div class="card" style="border-top:4px solid var(--p2)">
+      <span class="num">UP-SELL</span>
+      <h4>Subir o nível do serviço atual</h4>
+      <p>Migrar clientes de serviços pontuais para pacotes recorrentes de assessoria mensal.</p>
+    </div>
+    <div class="card" style="border-top:4px solid var(--p2)">
+      <span class="num">DOWN-SELL</span>
+      <h4>Manter o cliente quando o orçamento aperta</h4>
+      <p>Oferecer alternativas menores para não perder o relacionamento — e voltar a crescer depois.</p>
+    </div>
+  </div>
+  <div class="footer"><span class="brand-mark p2"><span class="dot"></span>P2 CONSULTORIA</span><span class="num">11 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 12 — PROPOSTA P2 ============== -->
+<section class="slide">
+  <div class="grid col-2" style="gap:96px">
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:32px">
+      <span class="kicker">Proposta · P2 Consultoria</span>
+      <h2 style="max-width:18ch">Estruturação Comercial Inicial — 60 dias.</h2>
+      <p class="body" style="font-size:24px">Durante 60 dias, será criada a estrutura inicial do comercial da P2 — começando pelo CRM, passando por scripts, playbook e instalação da rotina comercial básica.</p>
+      <p class="body" style="font-size:20px;color:var(--muted)">O escopo cobre a fundação. Expansões, automações avançadas, integrações complexas e acompanhamento contínuo são avaliados em uma próxima etapa, com base no que for aprendido nos 60 dias.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:24px">
+      <div class="price">
+        <span class="label">Investimento — Projeto 60 dias</span>
+        <div><span class="amount p2">R$ 1.800</span></div>
+        <div class="note"><strong style="color:var(--ink)">Custo da ferramenta de CRM (à parte):</strong> R$180/mês fixo + R$50 por usuário. Cobrado direto pela plataforma escolhida.</div>
+      </div>
+      <div class="card" style="background:var(--p2-tint);border-color:var(--p2)">
+        <span class="num">ENTREGAS DOS 60 DIAS</span>
+        <ul class="clean" style="font-size:18px">
+          <li>CRM configurado e em uso</li>
+          <li>Scripts comerciais documentados</li>
+          <li>Playbook entregue</li>
+          <li>Rotina comercial implantada</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="brand-mark p2"><span class="dot"></span>P2 CONSULTORIA</span><span class="num">12 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 13 — IMPACT PRO INTRO ============== -->
+<section class="slide" style="background:var(--dark);color:#fff">
+  <div style="height:100%;display:flex;flex-direction:column;justify-content:center;gap:48px">
+    <span class="eyebrow impact">Frente 02 · Impact Pro</span>
+    <h1 style="color:#fff;font-size:120px;max-width:18ch;line-height:0.98">Impact Pro: <span style="color:var(--impact)">aquisição de demanda</span> para o evento.</h1>
+    <p style="font-size:32px;color:#B5B5B5;max-width:50ch;line-height:1.4;font-weight:300;font-family:var(--body)">Aqui o objetivo muda. Não é estruturar processo — é gerar atenção, captar leads qualificados e vender ingressos para um evento presencial com data, lugar e meta definidos.</p>
+    <div style="display:flex;gap:64px;margin-top:24px;border-top:1px solid #222;padding-top:32px">
+      <div><div style="color:var(--impact);font-family:var(--display);font-size:14px;font-weight:700;letter-spacing:0.18em">EVENTO</div><div style="color:#fff;font-family:var(--display);font-size:32px;font-weight:700;margin-top:8px">Max Savassi · BH</div></div>
+      <div><div style="color:var(--impact);font-family:var(--display);font-size:14px;font-weight:700;letter-spacing:0.18em">DATA</div><div style="color:#fff;font-family:var(--display);font-size:32px;font-weight:700;margin-top:8px">15 de Agosto</div></div>
+      <div><div style="color:var(--impact);font-family:var(--display);font-size:14px;font-weight:700;letter-spacing:0.18em">META</div><div style="color:#fff;font-family:var(--display);font-size:32px;font-weight:700;margin-top:8px">200 ingressos</div></div>
+    </div>
+  </div>
+  <div class="footer" style="color:#666"><span class="brand-mark impact" style="color:var(--impact-soft)"><span class="dot"></span>IMPACT PRO</span><span class="num">13 / 22</span></div>
+  <div class="accent-bar"><span class="a" style="background:transparent"></span><span class="b"></span></div>
+</section>
+
+<!-- ============== SLIDE 14 — ESTRATÉGIA TRÁFEGO ============== -->
+<section class="slide">
+  <div class="header-block">
+    <span class="eyebrow impact">06 / Estratégia de tráfego</span>
+    <h2 style="margin-top:24px;max-width:22ch">Tráfego pago aplicado como <em style="font-style:normal;color:var(--impact-soft)">motor de vendas</em>, não como custo de marketing.</h2>
+    <p class="lead" style="margin-top:16px">A operação completa de mídia paga — do planejamento ao ajuste fino — orientada por meta de vendas, não por métricas de vaidade.</p>
+  </div>
+  <div class="grid col-3" style="height:auto;margin-top:24px;grid-template-rows:1fr 1fr">
+    <div class="card"><span class="num impact">01</span><h4>Planejamento de campanhas</h4><p>Estrutura completa de funil: aquecimento, conversão e remarketing.</p></div>
+    <div class="card"><span class="num impact">02</span><h4>Criação e teste de anúncios</h4><p>Múltiplos criativos rodando em paralelo para identificar vencedores rápido.</p></div>
+    <div class="card"><span class="num impact">03</span><h4>Gestão de tráfego pago</h4><p>Operação ativa em Meta Ads e Google Ads, com ajustes diários.</p></div>
+    <div class="card"><span class="num impact">04</span><h4>Otimização de verba</h4><p>Realocação contínua de orçamento para o que está performando.</p></div>
+    <div class="card"><span class="num impact">05</span><h4>Análise de métricas</h4><p>CPL, CAC, ROAS e custo por ingresso — acompanhados de perto.</p></div>
+    <div class="card"><span class="num impact">06</span><h4>Ajustes de público e copy</h4><p>Refinamento contínuo de quem é impactado e com qual mensagem.</p></div>
+  </div>
+  <div class="footer"><span class="brand-mark impact"><span class="dot"></span>IMPACT PRO</span><span class="num">14 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 15 — PAPEL DOS CRIATIVOS ============== -->
+<section class="slide">
+  <div class="grid col-2" style="gap:96px">
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:32px">
+      <span class="kicker impact">07 / O papel dos criativos</span>
+      <h2 style="max-width:18ch">Em evento presencial, o criativo é o que gera o desejo de estar lá.</h2>
+      <p class="body" style="font-size:24px">Por melhor que esteja a campanha, é o criativo que decide se o lead clica, se inscreve e compra. Por isso o trabalho de criativo não é acessório — é parte central da estratégia.</p>
+      <p class="body" style="font-size:22px"><strong>Cada fase do evento exige um tipo de criativo diferente</strong> — e tudo precisa estar alinhado com a marca Impact Pro.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:16px">
+      <ul class="clean impact" style="font-size:24px">
+        <li><strong>Vídeos curtos para anúncio</strong> — conversão direta, ganchos rápidos</li>
+        <li><strong>Estáticos de reforço de oferta</strong> — lotes, escassez, prova social</li>
+        <li><strong>Aquecimento de público</strong> — autoridade e expectativa antes da venda</li>
+        <li><strong>Urgência e fechamento de lote</strong> — pressão temporal estratégica</li>
+        <li><strong>Remarketing</strong> — recuperar quem demonstrou interesse e não comprou</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span class="brand-mark impact"><span class="dot"></span>IMPACT PRO</span><span class="num">15 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 16 — CONDIÇÕES ESPECIAIS ============== -->
+<section class="slide">
+  <div class="header-block">
+    <span class="eyebrow impact">08 / Condições especiais</span>
+    <h2 style="margin-top:24px;max-width:22ch">Condições especiais de criativos — exclusivas para o Impact Pro.</h2>
+    <p class="lead" style="margin-top:16px">Pelo volume previsto da campanha e pela parceria já em andamento, foi acordado um valor diferenciado por peça produzida.</p>
+  </div>
+  <div class="grid col-2" style="height:auto;margin-top:24px;gap:32px">
+    <div class="card" style="padding:48px;border-top:4px solid var(--impact)">
+      <span class="num impact">EDIÇÃO DE VÍDEO</span>
+      <h4 style="font-size:32px">Criativos em vídeo</h4>
+      <div style="display:flex;align-items:baseline;gap:16px;margin-top:16px">
+        <span style="font-family:var(--display);font-size:80px;font-weight:800;color:var(--ink);letter-spacing:-0.03em;line-height:1">R$ 45</span>
+        <span style="font-size:18px;color:var(--muted)">por vídeo editado</span>
+      </div>
+      <div style="font-size:18px;color:var(--muted);margin-top:8px"><s>Preço de tabela: R$ 80</s> · economia de 44%</div>
+    </div>
+    <div class="card" style="padding:48px;border-top:4px solid var(--impact)">
+      <span class="num impact">CRIATIVOS ESTÁTICOS</span>
+      <h4 style="font-size:32px">Peças em imagem</h4>
+      <div style="display:flex;align-items:baseline;gap:16px;margin-top:16px">
+        <span style="font-family:var(--display);font-size:80px;font-weight:800;color:var(--ink);letter-spacing:-0.03em;line-height:1">R$ 18</span>
+        <span style="font-size:18px;color:var(--muted)">por peça</span>
+      </div>
+      <div style="font-size:18px;color:var(--muted);margin-top:8px"><s>Preço de tabela: R$ 40</s> · economia de 55%</div>
+    </div>
+  </div>
+  <p class="body" style="font-size:18px;color:var(--muted);margin-top:32px;max-width:80ch">Valores válidos para o ciclo de campanha do Impact Pro até o evento de 15 de agosto. Não se aplica a peças de outros projetos.</p>
+  <div class="footer"><span class="brand-mark impact"><span class="dot"></span>IMPACT PRO</span><span class="num">16 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 17 — GESTÃO DE TRÁFEGO ============== -->
+<section class="slide">
+  <div class="grid col-2" style="gap:96px">
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:32px">
+      <span class="kicker impact">09 / Gestão mensal</span>
+      <h2 style="max-width:14ch">Gestão de tráfego mensal — Impact Pro.</h2>
+      <p class="body" style="font-size:24px">Operação completa da mídia paga durante todo o ciclo de venda do evento — incluindo planejamento, execução, otimização e leitura semanal de resultados.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:24px">
+      <div class="price">
+        <span class="label">Investimento mensal</span>
+        <div style="display:flex;align-items:baseline;gap:12px">
+          <span class="amount impact">R$ 1.200</span>
+          <span class="per">/ mês</span>
+        </div>
+        <div class="note">Não inclui a verba de mídia (paga direto às plataformas) e não inclui criativos avulsos — esses seguem a tabela do slide anterior.</div>
+      </div>
+      <div class="card" style="background:var(--impact-tint);border-color:var(--impact-soft)">
+        <span class="num impact">INCLUSO NA GESTÃO</span>
+        <ul class="clean impact" style="font-size:18px">
+          <li>Gestão das campanhas em Meta e Google Ads</li>
+          <li>Otimizações e ajustes contínuos</li>
+          <li>Acompanhamento semanal de performance</li>
+          <li>Direcionamento estratégico</li>
+          <li>Análise e curadoria de criativos</li>
+          <li>Ajustes de campanha por resultado</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="brand-mark impact"><span class="dot"></span>IMPACT PRO</span><span class="num">17 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 18 — INVESTIMENTO MAX SAVASSI / SIMULAÇÃO ============== -->
+<section class="slide" style="padding:64px 96px">
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:32px">
+    <div>
+      <span class="eyebrow impact">10 / Simulação de lotação</span>
+      <h2 style="margin-top:16px;font-size:56px;max-width:22ch">Quanto precisamos investir para lotar o Max Savassi?</h2>
+      <p class="lead" style="margin-top:12px;font-size:22px;max-width:60ch">Simulação de meta de vendas, faturamento bruto e margem disponível para aquisição via tráfego pago — base para definir o orçamento do período.</p>
+    </div>
+    <div style="display:flex;gap:16px;flex-shrink:0">
+      <span class="badge impact">07/05 → 15/08</span>
+      <span class="badge impact">~100 dias</span>
+      <span class="badge impact">200 lugares</span>
+    </div>
+  </div>
+
+  <div class="grid col-2" style="gap:48px;height:auto">
+    <table class="lot-table">
+      <thead><tr><th>Lote</th><th>Ingresso</th><th>Qtd</th><th class="r">Valor</th><th class="r">Total</th></tr></thead>
+      <tbody>
+        <tr class="lot-head"><td colspan="5">Lote 1 — Validação inicial</td></tr>
+        <tr><td>1</td><td>VIP</td><td>50</td><td class="r">R$ 497</td><td class="r">R$ 24.850</td></tr>
+        <tr><td>1</td><td>Black</td><td>10</td><td class="r">R$ 997</td><td class="r">R$ 9.970</td></tr>
+        <tr class="lot-head"><td colspan="5">Lote 2 — Escala</td></tr>
+        <tr><td>2</td><td>VIP</td><td>65</td><td class="r">R$ 597</td><td class="r">R$ 38.805</td></tr>
+        <tr><td>2</td><td>Black</td><td>5</td><td class="r">R$ 1.197</td><td class="r">R$ 5.985</td></tr>
+        <tr class="lot-head"><td colspan="5">Lote 3 — Última fase de crescimento</td></tr>
+        <tr><td>3</td><td>VIP</td><td>45</td><td class="r">R$ 697</td><td class="r">R$ 31.365</td></tr>
+        <tr><td>3</td><td>Black</td><td>5</td><td class="r">R$ 1.397</td><td class="r">R$ 6.985</td></tr>
+        <tr class="lot-head"><td colspan="5">Lote final — Última chamada</td></tr>
+        <tr><td>4</td><td>VIP</td><td>20</td><td class="r">R$ 797</td><td class="r">R$ 15.940</td></tr>
+        <tr class="grand"><td colspan="2">Faturamento bruto projetado</td><td>200</td><td class="r">—</td><td class="r">R$ 133.900</td></tr>
+      </tbody>
+    </table>
+
+    <div style="display:flex;flex-direction:column;gap:24px">
+      <div class="card" style="background:var(--dark);color:#fff;border:none;padding:40px">
+        <span class="num impact" style="color:var(--impact)">PROJEÇÃO</span>
+        <div style="display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid #222"><span style="color:#B5B5B5;font-size:18px">Ingressos vendidos</span><span style="font-family:var(--display);font-weight:700;font-size:24px">200</span></div>
+        <div style="display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid #222"><span style="color:#B5B5B5;font-size:18px">Faturamento bruto</span><span style="font-family:var(--display);font-weight:800;font-size:28px;color:var(--impact)">R$ 133.900</span></div>
+        <div style="display:flex;justify-content:space-between;padding:16px 0"><span style="color:#B5B5B5;font-size:18px">Ticket médio</span><span style="font-family:var(--display);font-weight:700;font-size:24px">R$ 669,50</span></div>
+      </div>
+      <div class="card" style="border-top:4px solid var(--impact);padding:32px">
+        <span class="num impact">MARGEM PARA AQUISIÇÃO (30% do faturamento)</span>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><span style="font-size:18px;color:var(--ink-soft)">Investimento em mídia</span><span style="font-family:var(--display);font-size:36px;font-weight:800;color:var(--ink)">R$ 40.170</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><span style="font-size:18px;color:var(--ink-soft)">CAC médio permitido</span><span style="font-family:var(--display);font-size:24px;font-weight:700;color:var(--ink-soft)">R$ 200,85 / venda</span></div>
+      </div>
+      <div class="card" style="background:var(--impact-tint);border:1px solid var(--impact-soft)">
+        <span class="num impact">RECOMENDAÇÃO</span>
+        <p style="font-size:18px;color:#5A4400;line-height:1.5">Para meta agressiva de lotação, o ideal é investir entre <strong>R$ 30.000 e R$ 40.000 em mídia</strong> nos 100 dias, distribuídos progressivamente conforme os lotes e a resposta de público.</p>
+      </div>
+    </div>
+  </div>
+  <p style="margin-top:24px;font-size:16px;color:var(--muted);max-width:120ch;line-height:1.5;font-style:italic">O evento não deve ser analisado apenas pela margem da venda de ingressos. Ele constrói base, autoridade, prova social e abre caminho para a venda dos treinamentos posteriores — onde está o LTV real.</p>
+  <div class="footer"><span class="brand-mark impact"><span class="dot"></span>IMPACT PRO</span><span class="num">18 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 19 — GRAVAÇÃO MARIANA ============== -->
+<section class="slide">
+  <div class="grid col-2" style="gap:96px">
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:32px">
+      <span class="kicker">11 / Captação presencial</span>
+      <h2 style="max-width:18ch">Possibilidade de captação presencial de criativos.</h2>
+      <p class="body" style="font-size:24px">Podemos avaliar a viabilidade de bloquear um final de semana em Mariana para gravação presencial de criativos — de forma esporádica, apenas quando for estratégico para a campanha.</p>
+      <p class="body" style="font-size:22px">Aplica-se tanto à <strong>P2 em Mariana</strong> quanto ao <strong>Impact Pro em BH</strong>, com agenda combinada caso a caso.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:24px">
+      <div class="price">
+        <span class="label">Investimento</span>
+        <div style="font-family:var(--display);font-size:64px;font-weight:800;color:var(--ink);letter-spacing:-0.02em;line-height:1.1">A combinar</div>
+        <div class="note">Definido conforme escopo, deslocamento, volume de gravação e necessidade do projeto. Avaliado caso a caso, sob demanda.</div>
+      </div>
+      <div class="card">
+        <span class="num">QUANDO FAZ SENTIDO</span>
+        <ul class="clean" style="font-size:18px">
+          <li>Refresh de criativos quando a campanha satura</li>
+          <li>Lançamento de um novo serviço ou linha de oferta</li>
+          <li>Captura de prova social com clientes reais</li>
+          <li>Conteúdo institucional para autoridade</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer"><span class="brand-mark p2"><span class="dot"></span>P2 + IMPACT</span><span class="num">19 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 20 — VISÃO GERAL DO INVESTIMENTO ============== -->
+<section class="slide">
+  <div class="header-block">
+    <span class="eyebrow">12 / Visão consolidada</span>
+    <h2 style="margin-top:24px">Visão geral do investimento.</h2>
+    <p class="lead" style="margin-top:12px">Tudo que está sendo proposto, em um só lugar.</p>
+  </div>
+  <div style="margin-top:16px">
+    <div style="display:grid;grid-template-columns:280px 1fr 220px;padding:16px 0;border-bottom:2px solid var(--ink);font-family:var(--display);font-size:13px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted);font-weight:700">
+      <div>Frente</div><div>Item</div><div style="text-align:right">Investimento</div>
+    </div>
+
+    <div class="investment-row">
+      <div><span class="badge p2">P2 Consultoria</span><div class="lbl" style="margin-top:8px">Estruturação Comercial</div></div>
+      <div class="desc">Projeto de 60 dias — CRM, scripts, playbook e rotina comercial.</div>
+      <div class="val">R$ 1.800</div>
+    </div>
+    <div class="investment-row">
+      <div><span class="badge p2">P2 Consultoria</span><div class="lbl" style="margin-top:8px">Ferramenta de CRM</div></div>
+      <div class="desc">Custo da plataforma, cobrado direto pela ferramenta. À parte do projeto.</div>
+      <div class="val">R$ 180/mês<s>+ R$ 50 por usuário</s></div>
+    </div>
+    <div class="investment-row">
+      <div><span class="badge impact">Impact Pro</span><div class="lbl" style="margin-top:8px">Gestão de Tráfego Mensal</div></div>
+      <div class="desc">Operação completa de mídia paga durante o ciclo do evento.</div>
+      <div class="val">R$ 1.200/mês</div>
+    </div>
+    <div class="investment-row">
+      <div><span class="badge impact">Impact Pro</span><div class="lbl" style="margin-top:8px">Criativos em vídeo</div></div>
+      <div class="desc">Edição por peça, condição especial enquanto durar a campanha.</div>
+      <div class="val">R$ 45<s>tabela R$ 80</s></div>
+    </div>
+    <div class="investment-row">
+      <div><span class="badge impact">Impact Pro</span><div class="lbl" style="margin-top:8px">Criativos estáticos</div></div>
+      <div class="desc">Peça em imagem, condição especial enquanto durar a campanha.</div>
+      <div class="val">R$ 18<s>tabela R$ 40</s></div>
+    </div>
+    <div class="investment-row">
+      <div><span class="badge p2">P2 + Impact</span><div class="lbl" style="margin-top:8px">Gravação presencial em Mariana</div></div>
+      <div class="desc">Esporádica, sob demanda, escopo definido caso a caso.</div>
+      <div class="val">A combinar</div>
+    </div>
+  </div>
+  <p style="margin-top:32px;font-size:16px;color:var(--muted);max-width:100ch;line-height:1.5">Esta proposta não inclui o projeto de criação das 15 páginas (R$ 4.400 — já fechado em separado). Trata-se de uma etapa complementar e estratégica.</p>
+  <div class="footer"><span class="brand-mark p2"><span class="dot"></span>P2 + IMPACT</span><span class="num">20 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 21 — TIMELINE ============== -->
+<section class="slide">
+  <div class="header-block">
+    <span class="eyebrow">13 / Ordem de execução</span>
+    <h2 style="margin-top:24px;max-width:22ch">Sequência recomendada — fundação, depois aceleração.</h2>
+    <p class="lead" style="margin-top:12px">A P2 entra primeiro porque sua estrutura comercial é a base. O Impact Pro acelera em paralelo, com começo imediato no tráfego.</p>
+  </div>
+  <div class="timeline" style="margin-top:80px">
+    <div class="step active">
+      <span class="dot">01</span>
+      <h5>Kickoff e levantamento</h5>
+      <p>Acessos, materiais existentes, rotina atual, contatos da base.</p>
+    </div>
+    <div class="step active">
+      <span class="dot">02</span>
+      <h5>Estruturação do CRM</h5>
+      <p>Configuração da ferramenta, etapas, campos, importação inicial.</p>
+    </div>
+    <div class="step active">
+      <span class="dot">03</span>
+      <h5>Scripts e playbook</h5>
+      <p>Documentação dos roteiros e do processo comercial completo.</p>
+    </div>
+    <div class="step active">
+      <span class="dot">04</span>
+      <h5>Rotina comercial</h5>
+      <p>Implantação prática: reuniões, follow-ups, indicadores básicos.</p>
+    </div>
+    <div class="step active" style="--p2:var(--impact-soft)"><span class="dot" style="border-color:var(--impact-soft);background:var(--impact-soft);color:#fff">05</span>
+      <h5>Campanhas Impact Pro</h5>
+      <p>Início e/ou continuidade do tráfego pago, criativos e funil.</p>
+    </div>
+    <div class="step active" style="--p2:var(--impact-soft)"><span class="dot" style="border-color:var(--impact-soft);background:var(--impact-soft);color:#fff">06</span>
+      <h5>Otimização contínua</h5>
+      <p>Ajustes baseados em dados — público, criativo, copy, lote, verba.</p>
+    </div>
+  </div>
+  <div style="margin-top:80px;display:flex;gap:24px">
+    <span class="badge p2" style="padding:10px 16px;font-size:14px">Etapas 1–4 · P2 (60 dias)</span>
+    <span class="badge impact" style="padding:10px 16px;font-size:14px">Etapas 5–6 · Impact Pro (em paralelo, mensal)</span>
+  </div>
+  <div class="footer"><span class="brand-mark p2"><span class="dot"></span>P2 + IMPACT</span><span class="num">21 / 22</span></div>
+</section>
+
+<!-- ============== SLIDE 22 — PRÓXIMOS PASSOS ============== -->
+<section class="slide" style="background:var(--dark);color:#fff">
+  <div style="height:100%;display:grid;grid-template-columns:1fr 1fr;gap:96px;padding:0">
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:32px">
+      <span class="eyebrow" style="color:var(--p2-soft)">14 / Próximos passos</span>
+      <h1 style="color:#fff;font-size:88px;line-height:1;max-width:14ch">A P2 já tem mercado, autoridade e capacidade técnica.</h1>
+      <p style="font-size:32px;color:#B5B5B5;line-height:1.4;font-weight:300;font-family:var(--body);max-width:30ch">O próximo passo é transformar isso em <span style="color:var(--p2-soft);font-weight:700">processo</span>, <span style="color:var(--p2-soft);font-weight:700">previsibilidade</span> e <span style="color:var(--impact);font-weight:700">crescimento</span>.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;justify-content:center;gap:24px">
+      <div style="font-size:14px;letter-spacing:0.18em;text-transform:uppercase;color:var(--impact);font-weight:700;font-family:var(--display)">Para começar</div>
+      <ul class="numbered" style="--p2:var(--p2-soft)">
+        <li style="color:#fff">Aprovação da proposta</li>
+        <li style="color:#fff">Definição das prioridades por frente</li>
+        <li style="color:#fff">Envio dos acessos necessários</li>
+        <li style="color:#fff">Levantamento de materiais existentes</li>
+        <li style="color:#fff">Início da estruturação — semana seguinte</li>
+      </ul>
+      <div style="margin-top:32px;padding-top:24px;border-top:1px solid #222;display:flex;gap:24px">
+        <div><div style="color:var(--impact);font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:0.18em">P2</div><div style="color:#fff;font-family:var(--display);font-weight:800;font-size:24px">R$ 1.800 · 60 dias</div></div>
+        <div><div style="color:var(--impact);font-family:var(--display);font-size:13px;font-weight:700;letter-spacing:0.18em">IMPACT</div><div style="color:#fff;font-family:var(--display);font-weight:800;font-size:24px">R$ 1.200/mês</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer" style="color:#666"><span class="brand-mark p2" style="color:var(--p2-soft)"><span class="dot"></span>P2 + IMPACT · OBRIGADO</span><span class="num">22 / 22</span></div>
+  <div class="accent-bar"><span class="a"></span><span class="b"></span></div>
+</section>
+
+</div>
+</div>
+
+<!-- Numbered list rule for active step uses CSS variable trick; ensure numbered list inherits correct color -->
+<style>
+.step .dot{border-color:var(--p2);color:var(--p2)}
+.step.active .dot{background:var(--p2);color:#fff}
+ul.numbered li::before{border-color:var(--p2);color:var(--p2)}
+</style>
+
+<div class="nav">
+  <button id="prev">←</button>
+  <span class="indicator" id="ind">01 / 22</span>
+  <button id="next">→</button>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0; const ind=document.getElementById('ind');
+  function show(n){
+    i=(n+slides.length)%slides.length;
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    ind.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  }
+  document.getElementById('next').onclick=()=>show(i+1);
+  document.getElementById('prev').onclick=()=>show(i-1);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown')show(i+1);
+    if(e.key==='ArrowLeft'||e.key==='PageUp')show(i-1);
+    if(e.key==='Home')show(0);
+    if(e.key==='End')show(slides.length-1);
+  });
+  // Scale to viewport
+  function fit(){
+    const deck=document.getElementById('deck');
+    const sx=window.innerWidth/1920, sy=window.innerHeight/1080;
+    const s=Math.min(sx,sy);
+    deck.style.transform='scale('+s+')';
+  }
+  window.addEventListener('resize',fit); fit();
+</script>
+</body>
+</html>
