@@ -27,23 +27,47 @@ interface VSLPlayerProps {
   config: VSLConfig
 }
 
+// Used to satisfy useTracking's non-nullable session param before a real session loads.
+// The hook is initialized but no events fire because trackFireRef stays a no-op until replaced.
+const EMPTY_SESSION: LeadSession = {
+  schemaVersion: 1,
+  sessionId: '',
+  videoUrl: '',
+  savedAt: 0,
+  currentTimeSeconds: 0,
+  percentageWatched: 0,
+  highWaterMarkSeconds: 0,
+  hasReachedCheckout: false,
+  hasInitiatedCheckout: false,
+  hasPurchased: false,
+  checkoutOpenedAt: null,
+  checkoutAbandonedAt: null,
+  firedEvents: {},
+  returnCount: 0,
+  lastVisitAt: 0,
+}
+
 export default function VSLPlayer({ config }: VSLPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const mobile = detectMobile()
   const checkoutSvcRef = useRef<CheckoutService | null>(null)
-  const sessionRef = useRef<LeadSession | null>(null)
 
-  // --- Persistence ---
-  const { updateSession, initSession } = usePersistence(
-    config.persistence.storageKey,
-    config.persistence.ttlDays,
-    config.persistence.saveIntervalSeconds,
-    config.videoUrl,
-    (session) => {
-      sessionRef.current = session
-      send({ type: 'SESSION_LOADED', session })
-    },
-  )
+  // --- Tracking (always called — fix for React Rules of Hooks) ---
+  // useTracking is initialized with EMPTY_SESSION; trackFireRef wires it in
+  // after the real session is available. Until then, fire() is a no-op.
+  const trackFireRef = useRef<(name: string, props?: Record<string, unknown>) => void>(() => {})
+  const trackFire = useCallback((name: string, props?: Record<string, unknown>) => {
+    trackFireRef.current(name, props)
+  }, [])
+
+  // Always call the hook unconditionally; session is replaced once loaded
+  const trackingSession = useRef<LeadSession>(EMPTY_SESSION)
+  const { fire, resetDedup } = useTracking(config, trackingSession.current)
+
+  // Wire fire into the stable ref so it's available to FSM callbacks
+  useEffect(() => {
+    trackFireRef.current = fire
+  }, [fire])
 
   // --- FSM ---
   const machine = useMemo(() => createPlayerMachine(
@@ -67,36 +91,35 @@ export default function VSLPlayer({ config }: VSLPlayerProps) {
   const [state, send] = useMachine(machine)
   const ctx = state.context
 
-  // Placeholder until tracking hook is set up below — will be replaced
-  const trackFireRef = useRef<(name: string, props?: Record<string, unknown>) => void>(() => {})
-  const trackFire = useCallback((name: string, props?: Record<string, unknown>) => {
-    trackFireRef.current(name, props)
-  }, [])
+  // --- Persistence ---
+  const { updateSession, initSession } = usePersistence(
+    config.persistence.storageKey,
+    config.persistence.ttlDays,
+    config.persistence.saveIntervalSeconds,
+    config.videoUrl,
+    (session) => {
+      if (session) {
+        trackingSession.current = session
+        send({ type: 'SESSION_LOADED', session })
+      } else {
+        send({ type: 'SESSION_LOADED', session: null })
+      }
+    },
+  )
 
   // --- Init session on FRESH_VISITOR ---
   useEffect(() => {
     if (state.matches('FRESH_VISITOR') && !ctx.session) {
       const session = initSession()
-      sessionRef.current = session
+      trackingSession.current = session
       send({ type: 'SESSION_LOADED', session })
     }
   }, [state, ctx.session, initSession, send])
 
-  // --- Tracking (needs session) ---
-  const tracking = ctx.session
-    ? // eslint-disable-next-line react-hooks/rules-of-hooks
-      useTracking(config, ctx.session)
-    : null
-
-  useEffect(() => {
-    if (tracking) trackFireRef.current = tracking.fire
-  }, [tracking])
-
   // --- Checkout service ---
   useEffect(() => {
     if (state.matches('CHECKOUT_OPEN') && !checkoutSvcRef.current) {
-      const svc = new CheckoutService(config.checkout, send as (e: PlayerEvent) => void)
-      checkoutSvcRef.current = svc
+      checkoutSvcRef.current = new CheckoutService(config.checkout, send as (e: PlayerEvent) => void)
     }
   }, [state, config.checkout, send])
 
@@ -104,15 +127,17 @@ export default function VSLPlayer({ config }: VSLPlayerProps) {
   const isMuted = state.matches('MUTED_AUTOPLAY') || (mobile && config.mobile.startMuted && !state.matches('PLAYING'))
   const { play, pause, seek, unmute, retry } = useVideoPlayer(videoRef, send, isMuted)
 
-  // Seek when CONTINUE is dispatched
-  useEffect(() => {
-    if (state.matches('PLAYING') && ctx.currentTime === 0 && ctx.session && ctx.session.currentTimeSeconds > 0) {
-      // returning user chose continue — seek to saved time
-      seek(ctx.session.currentTimeSeconds)
-    }
-  }, [state, ctx.currentTime, ctx.session, seek])
+  // Pending seek: set when CONTINUE is chosen, consumed on first PLAYING entry
+  const pendingSeekRef = useRef<number | null>(null)
 
-  // Autoplay when player starts
+  useEffect(() => {
+    if (state.matches('PLAYING') && pendingSeekRef.current !== null) {
+      seek(pendingSeekRef.current)
+      pendingSeekRef.current = null
+    }
+  }, [state, seek])
+
+  // Autoplay when entering PLAYING or MUTED_AUTOPLAY; pause when entering PAUSED
   useEffect(() => {
     if (state.matches('PLAYING') || state.matches('MUTED_AUTOPLAY')) {
       play()
@@ -131,11 +156,17 @@ export default function VSLPlayer({ config }: VSLPlayerProps) {
     }
   }, [state, trackFire])
 
-  // --- Seek guard ---
+  // --- Seek guard: calculated synchronously to avoid stale-state race ---
   const handleSeekAttempt = useCallback((seconds: number) => {
+    const hwm = ctx.session?.highWaterMarkSeconds ?? 0
+    const blocked =
+      seconds > hwm &&
+      seconds >= config.checkout.triggerAtSeconds &&
+      !ctx.session?.hasReachedCheckout
+
     send({ type: 'SEEK_ATTEMPT', targetTime: seconds })
-    if (!ctx.seekBlocked) seek(seconds)
-  }, [send, ctx.seekBlocked, seek])
+    if (!blocked) seek(seconds)
+  }, [send, ctx.session, seek, config.checkout.triggerAtSeconds])
 
   // --- Derived UI state ---
   const isCheckoutOpen = state.matches('CHECKOUT_OPEN') || state.matches('ABANDONMENT_DETECTED') || state.matches('PURCHASE_COMPLETE')
@@ -154,7 +185,6 @@ export default function VSLPlayer({ config }: VSLPlayerProps) {
     : isPlaying ? 'playing'
     : 'idle'
 
-  // Inject animation values as CSS custom properties
   const cssVars = {
     '--minimize-transition-ms': `${config.animation.minimizeTransitionMs}ms`,
     '--overlay-fade-ms': `${config.animation.overlayFadeMs}ms`,
@@ -227,7 +257,7 @@ export default function VSLPlayer({ config }: VSLPlayerProps) {
               isMobile={mobile}
               isMuted={isMuted}
               onUnmute={() => { unmute(); send({ type: 'UNMUTE' }) }}
-              onExpand={() => { /* could reopen video */ }}
+              onExpand={() => { /* future: re-expand video */ }}
             />
           )}
         </div>
@@ -261,10 +291,14 @@ export default function VSLPlayer({ config }: VSLPlayerProps) {
           <ReturnModal
             showCheckoutOption={showCheckoutOpt}
             options={config.returnExperience.options}
-            onContinue={() => send({ type: 'CONTINUE' })}
+            onContinue={() => {
+              const savedTime = ctx.session?.currentTimeSeconds ?? 0
+              if (savedTime > 0) pendingSeekRef.current = savedTime
+              send({ type: 'CONTINUE' })
+            }}
             onRestart={() => {
               if (config.returnExperience.resetEventDeduplication) {
-                tracking?.resetDedup()
+                resetDedup()
               }
               send({ type: 'RESTART' })
               seek(0)

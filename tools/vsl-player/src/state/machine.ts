@@ -64,7 +64,8 @@ export function createPlayerMachine(
             UNMUTE: { target: 'PLAYING', actions: assign({ autoplayBlocked: false }) },
             TICK: { actions: 'updateProgress' },
             VIDEO_LOADED: { actions: assign({ duration: ({ event }) => event.duration }) },
-            VIDEO_ENDED: { target: 'PLAYING', actions: 'handleVideoEnded' },
+            // Video ended before checkout timestamp → trigger checkout flow
+            VIDEO_ENDED: { target: 'CHECKOUT_TRIGGERED' },
           },
         },
 
@@ -103,10 +104,13 @@ export function createPlayerMachine(
               { actions: 'updateProgress' },
             ],
             SEEK_ATTEMPT: { actions: 'handleSeekAttempt' },
+            // Allow CTA on pause overlay to manually trigger checkout
+            CHECKOUT_THRESHOLD_REACHED: { target: 'CHECKOUT_TRIGGERED' },
             VIDEO_LOADED: { actions: assign({ duration: ({ event }) => event.duration }) },
             VIDEO_STALLED: { actions: assign({ isBuffering: true }) },
             VIDEO_RESUMED: { actions: assign({ isBuffering: false }) },
-            VIDEO_ENDED: { target: 'PLAYING', actions: 'handleVideoEnded' },
+            // Video ended before reaching checkout timestamp → open checkout
+            VIDEO_ENDED: { target: 'CHECKOUT_TRIGGERED' },
             VIDEO_ERROR: {
               target: 'VIDEO_ERROR',
               actions: assign({ videoError: ({ event }) => event.message }),
@@ -118,6 +122,8 @@ export function createPlayerMachine(
           on: {
             PLAY: { target: 'PLAYING' },
             TICK: { actions: 'updateProgress' },
+            // Allow CTA on pause overlay to manually trigger checkout
+            CHECKOUT_THRESHOLD_REACHED: { target: 'CHECKOUT_TRIGGERED' },
             VIDEO_ERROR: {
               target: 'VIDEO_ERROR',
               actions: assign({ videoError: ({ event }) => event.message }),
@@ -216,6 +222,7 @@ export function createPlayerMachine(
           })
           onCheckoutOpen()
           return {
+            seekBlocked: false, // user reached checkout — seek guard lifts
             session: context.session
               ? { ...context.session, hasReachedCheckout: true, hasInitiatedCheckout: true }
               : context.session,
@@ -244,6 +251,7 @@ export function createPlayerMachine(
           })
           return {
             currentTime: 0,
+            seekBlocked: false, // hwm resets to 0 — seek guard resets too
             session: context.session
               ? { ...context.session, currentTimeSeconds: 0, percentageWatched: 0, highWaterMarkSeconds: 0, hasReachedCheckout: false, hasInitiatedCheckout: false }
               : context.session,
@@ -253,6 +261,7 @@ export function createPlayerMachine(
         applyGotoCheckout: assign(({ context }) => {
           onCheckoutOpen()
           return {
+            seekBlocked: false, // going directly to checkout — guard lifts
             session: context.session
               ? { ...context.session, hasReachedCheckout: true }
               : context.session,
