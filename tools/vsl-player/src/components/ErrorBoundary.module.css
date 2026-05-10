@@ -1,0 +1,27 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  gap: 16px;
+  background: #111;
+  color: #fff;
+  min-height: 200px;
+  text-align: center;
+}
+
+.msg {
+  font-size: 16px;
+  color: rgba(255,255,255,0.75);
+}
+
+.retry {
+  background: #e63946;
+  color: #fff;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
