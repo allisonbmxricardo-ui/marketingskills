@@ -1,0 +1,164 @@
+.root {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  background: #000;
+  user-select: none;
+}
+
+/* === Normal layout === */
+.videoContainer {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #000;
+  overflow: hidden;
+  transition:
+    transform var(--minimize-transition-ms, 600ms) ease,
+    width var(--minimize-transition-ms, 600ms) ease;
+}
+
+/* === Checkout open: video minimizes === */
+.root[data-state="checkout-open"] {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.root[data-state="checkout-open"] .videoContainer {
+  width: 28%;
+  aspect-ratio: 16/9;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.root[data-state="checkout-open"] .checkoutContainer {
+  flex: 1;
+  min-height: 500px;
+  animation: slideIn var(--checkout-slide-ms, 500ms) ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Mobile: stack vertically */
+.root[data-mobile="true"][data-state="checkout-open"] {
+  flex-direction: column;
+}
+
+.root[data-mobile="true"][data-state="checkout-open"] .videoContainer {
+  width: 100%;
+  aspect-ratio: 16/9;
+  max-height: 180px;
+}
+
+.root[data-mobile="true"][data-state="checkout-open"] .checkoutContainer {
+  width: 100%;
+  min-height: 400px;
+}
+
+/* === Checkout container === */
+.checkoutContainer {
+  position: relative;
+  background: #fff;
+}
+
+/* === Overlays === */
+.errorOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  z-index: 25;
+}
+
+.errorMsg {
+  color: #fff;
+  font-size: 16px;
+  text-align: center;
+  max-width: 300px;
+}
+
+.retryBtn {
+  background: #e63946;
+  color: #fff;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* === Success === */
+.successOverlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 60;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.successCard {
+  text-align: center;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.successIcon {
+  width: 64px;
+  height: 64px;
+  background: #2d6a4f;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: #fff;
+}
+
+.successTitle {
+  font-size: 28px;
+  font-weight: 700;
+}
+
+.successMsg {
+  color: rgba(255,255,255,0.7);
+  font-size: 16px;
+  max-width: 320px;
+}
+
+/* === Debug === */
+.debugOverlay {
+  position: fixed;
+  bottom: 0;
+  right: 0;
+  background: rgba(0,0,0,0.85);
+  color: #0f0;
+  font-size: 11px;
+  padding: 8px 12px;
+  max-width: 320px;
+  max-height: 300px;
+  overflow: auto;
+  z-index: 9999;
+  border-top-left-radius: 8px;
+  font-family: monospace;
+}
