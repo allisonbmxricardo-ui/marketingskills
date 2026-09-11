@@ -1,0 +1,519 @@
+<!--
+  ============================================================================
+  LIVRO 3D — animacao de scroll (CSS 3D + JS puro, zero dependencia)
+  ----------------------------------------------------------------------------
+  Cole este bloco INTEIRO dentro de um widget "HTML" do Elementor.
+  Funciona tambem abrindo este arquivo direto no navegador.
+
+  Como editar:
+    Textos  ..... procure pela palavra EDITE abaixo
+    Cores   ..... bloco #lv3d no inicio da folha de estilo
+    Ritmo   ..... constante ATOS, no script no fim do arquivo
+
+  Atencao: nao escreva nomes de tags nem outro comentario dentro deste
+  comentario — o navegador fecha o comentario cedo e quebra o bloco.
+  ============================================================================
+-->
+
+<!-- Fontes. Se o seu tema já carrega fontes, pode apagar esta linha
+     e trocar --lv-serif / --lv-sans por fontes do seu tema. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+
+<div id="lv3d" class="lv3d">
+  <div class="lv3d__track">
+    <div class="lv3d__stage">
+
+      <div class="lv3d__scene">
+        <div class="lv3d__shadow"></div>
+
+        <div class="lv3d__book">
+          <!-- capa dura por baixo: a "sobra" da capa nas bordas -->
+          <div class="lv3d__board"></div>
+
+          <!-- pagina da direita, fixa -->
+          <div class="lv3d__page"></div>
+
+          <!-- folha que abre: face de fora = capa, face de dentro = pagina esquerda -->
+          <div class="lv3d__leaf">
+            <div class="lv3d__face lv3d__face--cover">
+              <!-- EDITE  capa do livro -->
+              <span class="lv3d__eyebrow">Assessoria de Marketing</span>
+              <h2 class="lv3d__coverTitle">Captação<br>&amp; Matrícula</h2>
+              <span class="lv3d__coverSub">Método para instituições de ensino</span>
+            </div>
+            <div class="lv3d__face lv3d__face--inner"></div>
+          </div>
+
+          <!-- as tres secoes, por cima das paginas abertas -->
+          <div class="lv3d__content">
+
+            <!-- ATO 1 — livro na horizontal -->
+            <section class="lv3d__layer lv3d__layer--h" data-layer="1">
+              <div class="lv3d__col">
+                <span class="lv3d__eyebrow">Capítulo 01</span>
+                <h3 class="lv3d__h">Diagnóstico do funil</h3>
+                <p class="lv3d__body">Mapeamos cada etapa entre o primeiro clique e a assinatura
+                  do contrato: site, formulário, WhatsApp, visita guiada e secretaria.</p>
+              </div>
+              <div class="lv3d__col">
+                <dl class="lv3d__data">
+                  <div><dt>Leads por mês</dt><dd>412</dd></div>
+                  <div><dt>Custo por lead</dt><dd>R$ 38</dd></div>
+                  <div><dt>Lead → visita</dt><dd>21%</dd></div>
+                  <div><dt>Visita → matrícula</dt><dd>34%</dd></div>
+                </dl>
+                <span class="lv3d__note">números ilustrativos</span>
+              </div>
+            </section>
+
+            <!-- ATO 2 — livro na vertical.
+                 O livro gira -90°; esta caixa gira +90° para o texto ficar de pé. -->
+            <section class="lv3d__layer lv3d__layer--v" data-layer="2">
+              <div class="lv3d__col lv3d__col--center">
+                <span class="lv3d__eyebrow">Capítulo 02</span>
+                <h3 class="lv3d__h">O ciclo de captação</h3>
+              </div>
+              <div class="lv3d__col">
+                <ol class="lv3d__cycle">
+                  <li><span>Fev–Abr</span><strong>Nutrição da base</strong></li>
+                  <li><span>Mai–Jul</span><strong>Portas abertas</strong></li>
+                  <li><span>Ago–Out</span><strong>Campanha de captação</strong></li>
+                  <li><span>Nov–Jan</span><strong>Matrícula e rematrícula</strong></li>
+                </ol>
+              </div>
+            </section>
+
+            <!-- ATO 3 — livro de volta na horizontal -->
+            <section class="lv3d__layer lv3d__layer--h" data-layer="3">
+              <div class="lv3d__col">
+                <span class="lv3d__eyebrow">Capítulo 03</span>
+                <h3 class="lv3d__h">O resultado</h3>
+                <p class="lv3d__body">Um ciclo letivo inteiro acompanhado de perto — da verba de
+                  mídia ao roteiro da secretaria no atendimento.</p>
+              </div>
+              <div class="lv3d__col">
+                <ul class="lv3d__wins">
+                  <li><b>+38%</b><span>matrículas novas</span></li>
+                  <li><b>−27%</b><span>custo por lead</span></li>
+                  <li><b>92%</b><span>rematrícula</span></li>
+                </ul>
+                <!-- EDITE  link do seu botao -->
+                <a class="lv3d__cta" href="#contato">Agendar diagnóstico</a>
+              </div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+
+      <p class="lv3d__hint"><span></span>role para folhear</p>
+    </div>
+  </div>
+</div>
+
+<style>
+/* ==========================================================================
+   LIVRO 3D
+   Tudo prefixado com .lv3d / #lv3d para nao brigar com o CSS do tema.
+
+   Sao DOIS modos, sem mistura:
+     A) modo documento  — o que vale sem JavaScript e com "movimento reduzido".
+                          Layout em fluxo normal, tudo legivel.
+     B) modo animado    — ligado pelo JS com a classe .lv3d--on.
+                          Refaz posicionamento e geometria 3D.
+   ========================================================================== */
+
+/* Reset minimo, so dentro do widget: sem isto o padding entra POR FORA da
+   largura declarada e as paginas do livro saem do lugar. Temas diferentes
+   do WordPress tratam isso de jeitos diferentes, entao nao confiamos no tema. */
+#lv3d, #lv3d *, #lv3d *::before, #lv3d *::after{ box-sizing: border-box; }
+
+#lv3d{
+  /* ---- paleta ---- */
+  --lv-ink:      #0d1220;   /* fundo da cena */
+  --lv-ink-2:    #171f36;   /* capa */
+  --lv-ink-3:    #202a45;   /* brilho da capa */
+  --lv-paper:    #f4f1e8;   /* papel */
+  --lv-paper-2:  #e3ddcc;   /* vinco e borda do papel */
+  --lv-text:     #232a3d;   /* texto no papel */
+  --lv-text-mid: #5c6478;
+  --lv-brass:    #c99a4b;   /* dourado da capa */
+  --lv-teal:     #3f7d74;   /* destaque dos numeros */
+
+  /* ---- fontes ---- */
+  --lv-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --lv-sans:  "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* ---- medidas: uma pagina. O livro aberto tem o dobro da largura.
+         A altura manda: quando o livro gira para a vertical ele passa a
+         medir (2 x largura) de altura, entao limitamos por vh tambem. ---- */
+  --lv-ph: clamp(210px, min(32vw, 48vh), 460px);
+  --lv-pw: calc(var(--lv-ph) * .74);
+  --lv-fs: calc(var(--lv-pw) * 0.047);   /* corpo do texto dentro do livro */
+
+  display: block;
+  background: var(--lv-ink);
+  color: var(--lv-paper);
+  font-family: var(--lv-sans);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   A) MODO DOCUMENTO
+   ========================================================================== */
+.lv3d__track{ position: relative; }
+.lv3d__stage{ padding-block: 3.5rem; padding-inline: 16px; }
+.lv3d__scene{
+  display: grid; gap: 1.5rem;
+  max-width: 56ch; margin-inline: auto;
+}
+.lv3d__shadow,
+.lv3d__board,
+.lv3d__page,
+.lv3d__face--inner,
+.lv3d__hint{ display: none; }
+
+.lv3d__book{ display: grid; gap: 1.5rem; }
+.lv3d__leaf{ display: block; }
+
+.lv3d__face{
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.lv3d__face--cover{
+  display: flex; flex-direction: column; justify-content: flex-end; gap: .5em;
+  min-height: 13rem; padding: 2rem;
+  font-size: 1rem; color: #efe6d2;
+  background:
+    radial-gradient(120% 90% at 15% 0%, var(--lv-ink-3), transparent 60%),
+    linear-gradient(160deg, #1b2440, var(--lv-ink-2) 60%, #0f1526);
+  box-shadow: inset 0 0 0 1px rgba(201,154,75,.28);
+}
+.lv3d__face--cover::before{                 /* filete dourado */
+  content: ""; position: absolute; inset: 14px;
+  border: 1px solid rgba(201,154,75,.42); border-radius: 3px;
+  pointer-events: none;
+}
+.lv3d__face--cover::after{                  /* lombada */
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 10px;
+  background: linear-gradient(90deg, rgba(0,0,0,.55), rgba(255,255,255,.06));
+}
+
+.lv3d__content{ display: grid; gap: 1.1rem; font-size: 1rem; color: var(--lv-text); }
+.lv3d__layer{
+  display: grid; gap: 1.2rem;
+  background: linear-gradient(120deg, var(--lv-paper), #eee9dc);
+  border-radius: 6px; padding: 1.6rem;
+}
+
+/* ---- tipografia comum aos dois modos ---- */
+.lv3d__coverTitle{
+  margin: 0; font-family: var(--lv-serif); font-weight: 400;
+  font-size: 2.1em; line-height: 1.05; letter-spacing: -.01em;
+  color: var(--lv-brass); text-wrap: balance;
+}
+.lv3d__coverSub{ font-size: .82em; color: #b9bed0; }
+.lv3d__eyebrow{
+  font-size: .72em; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--lv-brass); font-weight: 600;
+}
+.lv3d__col{ display: flex; flex-direction: column; gap: .7em; min-width: 0; }
+.lv3d__col--center{ justify-content: center; }
+.lv3d__h{
+  margin: 0; font-family: var(--lv-serif); font-weight: 400;
+  font-size: 1.8em; line-height: 1.1; letter-spacing: -.01em;
+  color: var(--lv-text); text-wrap: balance;
+}
+.lv3d__body{ margin: 0; font-size: .95em; color: var(--lv-text-mid); max-width: 34ch; }
+.lv3d__note{ font-size: .72em; color: #8d93a4; font-style: italic; }
+
+.lv3d__data{ margin: 0; display: grid; gap: .55em; font-variant-numeric: tabular-nums; }
+.lv3d__data > div{
+  display: flex; align-items: baseline; justify-content: space-between; gap: 1em;
+  border-bottom: 1px solid var(--lv-paper-2); padding-bottom: .35em;
+}
+.lv3d__data dt{ font-size: .85em; color: var(--lv-text-mid); }
+.lv3d__data dd{ margin: 0; font-weight: 600; font-size: 1.05em; color: var(--lv-teal); }
+
+.lv3d__cycle{ margin: 0; padding: 0; list-style: none; display: grid; gap: .85em; }
+.lv3d__cycle li{ display: grid; gap: .1em; border-left: 2px solid var(--lv-brass); padding-left: .8em; }
+.lv3d__cycle span{
+  font-size: .72em; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--lv-text-mid); font-variant-numeric: tabular-nums;
+}
+.lv3d__cycle strong{ font-weight: 500; font-size: 1em; color: var(--lv-text); }
+
+.lv3d__wins{ margin: 0; padding: 0; list-style: none; display: grid; gap: .7em; }
+.lv3d__wins li{ display: flex; align-items: baseline; gap: .6em; }
+.lv3d__wins b{
+  font-family: var(--lv-serif); font-weight: 500; font-size: 1.7em; line-height: 1;
+  color: var(--lv-teal); font-variant-numeric: tabular-nums;
+}
+.lv3d__wins span{ font-size: .85em; color: var(--lv-text-mid); }
+.lv3d__cta{
+  align-self: start; margin-top: .4em;
+  padding: .6em 1.15em; border-radius: 3px;
+  background: var(--lv-ink-2); color: #efe6d2; text-decoration: none;
+  font-size: .85em; font-weight: 500; letter-spacing: .02em;
+  box-shadow: inset 0 0 0 1px rgba(201,154,75,.5);
+}
+.lv3d__cta:hover{ background: var(--lv-ink-3); }
+.lv3d__cta:focus-visible{ outline: 2px solid var(--lv-brass); outline-offset: 3px; }
+
+/* ==========================================================================
+   B) MODO ANIMADO  (.lv3d--on, ligado pelo JS)
+   ========================================================================== */
+.lv3d--on .lv3d__track{ height: 520vh; }
+
+.lv3d--on .lv3d__stage{
+  position: sticky; top: 0;
+  height: 100vh; height: 100svh;
+  padding: 0; overflow: hidden;
+}
+.lv3d--on .lv3d__scene{
+  display: grid; place-items: center;
+  width: 100%; height: 100%; max-width: none; margin: 0; gap: 0;
+  perspective: 1500px; perspective-origin: 50% 46%;
+}
+
+.lv3d--on .lv3d__shadow{
+  display: block;
+  position: absolute; left: 50%; top: 76%;
+  width: calc(var(--lv-pw) * 2.1); height: calc(var(--lv-ph) * .3);
+  border-radius: 50%;
+  background: radial-gradient(50% 50%, rgba(0,0,0,.62), rgba(0,0,0,0) 70%);
+  filter: blur(10px); opacity: .5;
+  transform: translate(-50%, 0);
+  will-change: transform, opacity;
+}
+
+.lv3d--on .lv3d__book{
+  display: block; position: relative;
+  width: calc(var(--lv-pw) * 2); height: var(--lv-ph);
+  transform-style: preserve-3d; will-change: transform;
+  /* quadro inicial: igual ao que o JS calcula em p = 0, para nao "pular" */
+  transform: translate3d(0,0,-210px) translateX(-22%) scale(.88) rotateZ(0deg) rotateX(16deg) rotateY(-30deg);
+}
+
+.lv3d--on .lv3d__board{
+  display: block;
+  position: absolute; inset: -6px -6px -6px 50%;
+  border-radius: 3px 8px 8px 3px;
+  background: linear-gradient(150deg, var(--lv-ink-3), var(--lv-ink-2) 55%, #0e1424);
+  transform: translateZ(-10px);
+}
+.lv3d--on .lv3d__page{
+  display: block;
+  position: absolute; top: 0; right: 0; bottom: 0; width: 50%;
+  border-radius: 2px 6px 6px 2px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.18), rgba(0,0,0,0) 9%),
+    linear-gradient(120deg, var(--lv-paper), #eee9dc);
+  box-shadow: 2px 0 0 var(--lv-paper-2), 4px 0 0 #d9d3c1, 6px 0 0 #cfc8b4,
+              8px 6px 22px rgba(0,0,0,.45);
+}
+
+.lv3d--on .lv3d__leaf{
+  position: absolute; top: 0; right: 0; bottom: 0; width: 50%;
+  transform-origin: left center;          /* dobradica = lombada, no centro */
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.lv3d--on .lv3d__face{
+  position: absolute; inset: 0;
+  border-radius: 2px 7px 7px 2px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.lv3d--on .lv3d__face--cover{
+  min-height: 0;
+  padding: calc(var(--lv-pw) * .12);
+  font-size: var(--lv-fs);
+  box-shadow: inset 0 0 0 1px rgba(201,154,75,.28), 10px 10px 30px rgba(0,0,0,.5);
+}
+.lv3d--on .lv3d__face--cover::before{ inset: calc(var(--lv-pw) * .06); }
+.lv3d--on .lv3d__face--cover::after{ width: calc(var(--lv-pw) * .055); }
+.lv3d--on .lv3d__face--inner{
+  display: block;
+  transform: rotateY(180deg);             /* verso da folha = pagina esquerda */
+  background:
+    linear-gradient(270deg, rgba(0,0,0,.18), rgba(0,0,0,0) 9%),
+    linear-gradient(200deg, var(--lv-paper), #eae4d6);
+  box-shadow: -8px 6px 22px rgba(0,0,0,.35);
+}
+
+.lv3d--on .lv3d__content{
+  position: absolute; inset: 0;
+  display: block; gap: 0;
+  /* bem a frente do papel: a folha aberta fica quase no mesmo plano e, se o
+     texto ficar rente, o navegador corta o conteudo na linha da dobra. */
+  transform: translateZ(14px);
+  font-size: var(--lv-fs);
+  opacity: 0; pointer-events: none;
+}
+.lv3d--on .lv3d__layer{
+  position: absolute; opacity: 0;
+  background: none; border-radius: 0;
+  padding: calc(var(--lv-pw) * .1);
+  will-change: opacity;
+}
+/* atos horizontais: duas colunas, uma por pagina */
+.lv3d--on .lv3d__layer--h{
+  inset: 0;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+  gap: calc(var(--lv-pw) * .16);
+}
+/* ato vertical: caixa deitada e girada +90°, para ficar de pe quando o livro gira -90°.
+   Uma linha por pagina, com a dobra passando no meio. */
+.lv3d--on .lv3d__layer--v{
+  top: 50%; left: 50%;
+  width: var(--lv-ph); height: calc(var(--lv-pw) * 2);
+  grid-template-rows: 1fr 1fr;
+  gap: calc(var(--lv-ph) * .12);
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.lv3d--on .lv3d__layer--v > .lv3d__col:first-child{ justify-content: flex-end; }
+.lv3d--on .lv3d__layer--v > .lv3d__col:last-child{ justify-content: flex-start; }
+.lv3d--on .lv3d__cta{ pointer-events: auto; }
+
+.lv3d--on .lv3d__hint{
+  display: flex; align-items: center; justify-content: center; gap: .6em;
+  position: absolute; bottom: clamp(18px, 4vh, 40px); left: 0; right: 0;
+  margin: 0;
+  font-size: .72rem; letter-spacing: .18em; text-transform: uppercase;
+  color: rgba(244,241,232,.55);
+}
+.lv3d--on .lv3d__hint span{
+  width: 1px; height: 26px;
+  background: linear-gradient(rgba(201,154,75,0), var(--lv-brass));
+}
+
+/* --------------------------------------------------------------------------
+   Telas estreitas: texto miudo dentro do livro nao se le. No modo animado
+   mostramos so o essencial de cada ato, em corpo maior.
+   -------------------------------------------------------------------------- */
+@media (max-width: 720px){
+  #lv3d{ --lv-fs: calc(var(--lv-pw) * .075); }
+  .lv3d--on .lv3d__body,
+  .lv3d--on .lv3d__note,
+  .lv3d--on .lv3d__data dt,
+  .lv3d--on .lv3d__wins span{ display: none; }
+  .lv3d--on .lv3d__layer--h{ grid-template-columns: 1fr; align-content: center; }
+  .lv3d--on .lv3d__data > div{ justify-content: flex-start; gap: .5em; }
+}
+</style>
+
+<script>
+(function () {
+  var root = document.getElementById('lv3d');
+  if (!root) return;
+
+  /* Movimento reduzido ou navegador sem 3D: fica no modo documento. */
+  var reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tem3d = window.CSS && CSS.supports && CSS.supports('transform-style', 'preserve-3d');
+  if (reduzir || !tem3d) return;
+
+  var track   = root.querySelector('.lv3d__track');
+  var book    = root.querySelector('.lv3d__book');
+  var leaf    = root.querySelector('.lv3d__leaf');
+  var shadow  = root.querySelector('.lv3d__shadow');
+  var content = root.querySelector('.lv3d__content');
+  var hint    = root.querySelector('.lv3d__hint');
+  var L1 = root.querySelector('[data-layer="1"]');
+  var L2 = root.querySelector('[data-layer="2"]');
+  var L3 = root.querySelector('[data-layer="3"]');
+
+  root.classList.add('lv3d--on');
+
+  /* ------------------------------------------------------------------
+     ATOS — posicao de cada trecho dentro do scroll (0 = topo, 1 = fim).
+     Mexa aqui para deixar um trecho mais rapido ou mais lento.
+     Os quatro numeros das secoes sao: entra de A a B, sai de C a D.
+     ------------------------------------------------------------------ */
+  var ATOS = {
+    entrada: [0.00, 0.16],                 /* livro fechado se aproxima */
+    abrir:   [0.16, 0.32],                 /* a capa abre               */
+    girarV:  [0.44, 0.58],                 /* vira para a vertical      */
+    girarH:  [0.70, 0.83],                 /* volta para a horizontal   */
+    saida:   [0.90, 1.00],                 /* fecha, recua e some       */
+    secao1:  [0.30, 0.37, 0.44, 0.50],
+    secao2:  [0.54, 0.60, 0.70, 0.76],
+    secao3:  [0.80, 0.86, 0.93, 0.97]
+  };
+
+  function c01(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function seg(p, a, b){ return c01((p - a) / (b - a)); }
+  function suave(t){ return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2; }
+  function entre(a, b, t){ return a + (b - a) * t; }
+  function fase(p, r){ return suave(seg(p, r[0], r[1])); }
+  function janela(p, r){ return seg(p, r[0], r[1]) * (1 - seg(p, r[2], r[3])); }
+
+  var pendente = false, visivel = true;
+
+  function desenhar(){
+    pendente = false;
+
+    var span = track.offsetHeight - window.innerHeight;
+    var p = c01(-track.getBoundingClientRect().top / (span > 0 ? span : 1));
+
+    var pEnt = fase(p, ATOS.entrada);
+    var pAbr = fase(p, ATOS.abrir);
+    var pVer = fase(p, ATOS.girarV);
+    var pHor = fase(p, ATOS.girarH);
+    var pSai = fase(p, ATOS.saida);
+
+    var s  = entre(0.88, 1, pEnt) * entre(1, 0.62, pSai);
+    var z  = entre(-210, 0, pEnt) + entre(0, -620, pSai);
+    var rx = entre(16, 8, pEnt)   + entre(0, -22, pSai);
+    var ry = entre(-30, -4, pEnt) + entre(0,  42, pSai);
+    var rz = -90 * (pVer - pHor)  + entre(0, -14, pSai);
+    /* Livro fechado = so a metade direita. Deslocamos meia pagina para a
+       esquerda para ele nascer centrado, e voltamos a zero ao abrir.
+       O x% vale sobre a largura SEM escala, por isso multiplicamos por s. */
+    var tx = entre(-25, 0, pAbr) * s;
+    var op = 1 - pSai;
+
+    book.style.transform =
+      'translate3d(0,0,' + z.toFixed(1) + 'px)' +
+      ' translateX(' + tx.toFixed(2) + '%)' +
+      ' scale('   + s.toFixed(3)  + ')' +
+      ' rotateZ(' + rz.toFixed(2) + 'deg)' +
+      ' rotateX(' + rx.toFixed(2) + 'deg)' +
+      ' rotateY(' + ry.toFixed(2) + 'deg)';
+    book.style.opacity = op.toFixed(3);
+
+    /* a capa abre ate 180° (folha deitada) e torna a fechar na saida */
+    leaf.style.transform = 'rotateY(' + entre(-180 * pAbr, -4, pSai).toFixed(2) + 'deg)';
+
+    shadow.style.opacity   = (0.5 * op * entre(0.65, 1, pEnt)).toFixed(3);
+    shadow.style.transform = 'translate(-50%,0) rotate(' + rz.toFixed(2) + 'deg)' +
+                             ' scale(' + (s * entre(0.55, 1, pAbr)).toFixed(3) + ')';
+
+    content.style.opacity = pAbr.toFixed(3);
+    L1.style.opacity = janela(p, ATOS.secao1).toFixed(3);
+    L2.style.opacity = janela(p, ATOS.secao2).toFixed(3);
+    L3.style.opacity = janela(p, ATOS.secao3).toFixed(3);
+
+    hint.style.opacity = (1 - seg(p, 0.02, 0.10)).toFixed(3);
+  }
+
+  function agendar(){
+    if (!pendente && visivel) { pendente = true; requestAnimationFrame(desenhar); }
+  }
+
+  /* so calcula enquanto a cena esta na tela */
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (e) {
+      visivel = e[0].isIntersecting;
+      if (visivel) agendar();
+    }, { rootMargin: '150px' }).observe(track);
+  }
+
+  window.addEventListener('scroll', agendar, { passive: true });
+  window.addEventListener('resize', agendar);
+  desenhar();
+})();
+</script>
+<!-- fim do LIVRO 3D -->
