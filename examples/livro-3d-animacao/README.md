@@ -73,6 +73,42 @@ com largura e altura trocadas para caber depois do giro:
 Abaixo de 720px o livro continua girando, mas os parágrafos internos somem e
 ficam só título e número. Texto corrido dentro de um livro de 300px não se lê.
 
+## Combinando com vídeo gerado por IA (Higgsfield)
+
+O Higgsfield gera um livro fotorrealista muito melhor do que qualquer CSS, mas
+tem três limites para este roteiro: clipes de 3 ou 5 segundos, movimento
+mecânico exato (“gire 90° e pare”) sai diferente a cada tentativa, e texto
+dentro do vídeo vira borrão — além de não ser selecionável nem indexável.
+
+Divisão que funciona:
+
+| Trecho | Com o quê | Por quê |
+|---|---|---|
+| Chegada | Higgsfield | Cinematográfico, imprecisão não atrapalha |
+| Abrir | CSS | Precisa acertar a dobradiça na lombada |
+| As três seções | CSS | Texto real, editável, indexável |
+| As duas viradas | CSS | 90° exatos, iguais toda vez |
+| Saída | Higgsfield | Sumir bonito, sem geometria crítica |
+
+Dois detalhes de produção:
+
+- **Gere a capa em branco**, só com o filete dourado. O título entra em HTML por
+  cima, nítido e editável.
+- **Gere sobre fundo chapado igual ao da cena** (`#0d1220`). Vídeo não sai com
+  fundo transparente, e chroma key numa capa azul-escura come a própria capa.
+
+Para amarrar um vídeo ao scroll, é a mesma fração `p` da cena, trocando ângulo
+por segundo do vídeo. Só fica fluido com keyframes densos, senão o Safari no
+iPhone trava a cada arrasto:
+
+```bash
+ffmpeg -i entrada.mp4 -an -vf scale=1280:-2 \
+       -c:v libx264 -crf 24 -g 2 -movflags +faststart saida.mp4
+```
+
+Um clipe de 5s em 1280px sem áudio cabe em 1–2 MB. Acima de 5 MB o visitante
+no 4G fecha a aba antes de ver o livro.
+
 ## Conteúdo de exemplo
 
 Os números nas páginas são ilustrativos e estão marcados como tais dentro da
